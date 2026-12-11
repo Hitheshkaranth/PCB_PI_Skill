@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: four-layer-load-switch
+expected_outcome: |
+  At 10 A the output is about 11.86 V (1.2 % regulation), Q1 settles near 63 °C and R1 near 65 °C. The 2 mOhm part settles near 53 °C.
+  A working 3D page and a Word report are delivered, and the reply states what was assumed or not bench-tested.
+context:
+  scaffold_script: place-files.sh

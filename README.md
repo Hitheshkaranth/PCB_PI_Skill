@@ -1,0 +1,182 @@
+<div align="center">
+
+# PCB_PI Skill
+
+### Gerbers in. Voltage drop, hot spots and a 3D answer out.
+
+A [Claude Code](https://claude.com/claude-code) skill that checks the DC power integrity and heating of a circuit board.<br>
+It solves current and heat together, in 3D, with the parts fitted.
+
+<img src="docs/example/temp_sqj476ep_typical.jpg" width="49%" alt="3D temperature with the original MOSFET, 181 °C"> <img src="docs/example/temp_sqj180ep.jpg" width="49%" alt="3D temperature with the replacement MOSFET, 42 °C">
+
+**The same board at 7.3 A, on the same colour scale.**<br>
+Left: the MOSFET fitted passes its 175 °C limit in 62 s. Right: a same-footprint part settles at 42 °C (simulated).
+
+</div>
+
+---
+
+## What it answers
+
+- **Does load regulation hold?** Output voltage over a sweep of load currents, with the source voltage held fixed.
+- **How hot does it get, and how fast?** MOSFET, resistor and diode temperature from load-on until it settles or reaches its limit.
+- **Where is the voltage lost?** The drop in each stretch of copper, each via group and each part.
+- **Where is the copper too narrow?** Current density on every layer.
+- **Which part would run cooler?** Replacement parts, simulated on the same board.
+
+## Quick start
+
+```bash
+git clone https://github.com/Hitheshkaranth/PCB_PI_Skill ~/.claude/skills/pcb-pi-analysis
+```
+
+Open Claude Code in the folder that holds your Gerbers and ask in your own words:
+
+> check the PI on this board at 2, 5 and 10 A and tell me how hot the MOSFET gets
+
+or type `/pcb-pi-analysis`. Claude asks for anything the files cannot tell it, such as copper weight, wire gauge or room temperature.
+
+**You need** Python 3.10 or later, and Edge or Chrome for the pictures. The first run builds its own Python environment in `~/.cache/pcb-pi-analysis`, so yours is left alone. Word is only needed to refresh the contents list when adding to an existing Word document.
+
+## What you get
+
+| Output | What is in it |
+|---|---|
+| **3D page** | One HTML file that works offline. Switch part, load, time, layer and view, and point at copper to read its values |
+| **Word report** | Findings, tables, charts and 3D pictures, as a new file or as an appendix on a copy of your document |
+| **Data** | `results.json` and `summary.md` with every number |
+
+<img src="docs/example/page.jpg" alt="The interactive 3D page">
+
+---
+
+## Worked example: an O-ring board
+
+A 5.4 V source feeds the load through one MOSFET, M1. The bench test showed low output voltage and a hot M1 at 7.3 A. The question was why, and which part would fix it.
+
+### 1. Read the copper
+
+The layers come straight from the Gerbers, drawn on a millimetre grid with net numbers, so that terminals can be placed and checked.
+
+| Top | Bottom |
+|:---:|:---:|
+| <img src="docs/example/layer_top.jpg" alt="Top copper with nets"> | <img src="docs/example/layer_bottom.jpg" alt="Bottom copper with nets"> |
+
+### 2. Fit the parts
+
+<div align="center"><img src="docs/example/assembly.jpg" width="70%" alt="Assembled board model"></div>
+
+### 3. Pass current through it
+
+| Current density | Voltage lost in copper |
+|:---:|:---:|
+| <img src="docs/example/current_density.jpg" alt="Current density on the top copper"> | <img src="docs/example/voltage_drop.jpg" alt="Voltage drop along the copper"> |
+
+M1 loses 460 mV at 7.3 A. The board copper loses 25 mV. **The part is the problem, not the layout.**
+
+### 4. Watch it heat up
+
+| After 10 s: 94 °C | After 40 s: 155 °C | Past the limit: 181 °C |
+|:---:|:---:|:---:|
+| <img src="docs/example/temp_after_10s.jpg" alt="Temperature after 10 s"> | <img src="docs/example/temp_after_40s.jpg" alt="Temperature after 40 s"> | <img src="docs/example/temp_sqj476ep_typical.jpg" alt="Temperature past the limit"> |
+
+<sub>Each picture has its own colour scale. Temperatures are M1 junction, typical part, 27 °C room.</sub>
+
+| Top | Bottom | M1 close up |
+|:---:|:---:|:---:|
+| <img src="docs/example/temp_top.jpg" alt="Temperature from the top"> | <img src="docs/example/temp_bottom.jpg" alt="Temperature from the bottom"> | <img src="docs/example/temp_m1_closeup.jpg" alt="Temperature around M1"> |
+
+### 5. Compare parts at 7.3 A
+
+| M1 | Output | Regulation (limit 2.4 %) | M1 heat | M1 temperature |
+|---|---:|---:|---:|---|
+| SQJ476EP, typical | 4.846 V | 10.25 % | 3.36 W | 🔴 passes 175 °C in 62 s |
+| SQJ476EP, maximum | 4.788 V | 11.34 % | 3.79 W | 🔴 passes 175 °C in 28 s |
+| PSMN3R7-100BSEJ | 5.280 V | 2.22 % | 0.24 W | 🟢 45 °C |
+| **SQJ180EP, maximum** | **5.287 V** | **2.10 %** | **0.19 W** | 🟢 **42 °C** |
+
+SQJ180EP fits the same footprint and stays inside the 2.4 % limit up to 8.3 A. At 9.2 A it goes over, at 2.70 %. It has been simulated only, and still needs a bench test.
+
+| SQJ476EP, maximum | PSMN3R7-100BSEJ | SQJ180EP, maximum |
+|:---:|:---:|:---:|
+| <img src="docs/example/temp_sqj476ep_maximum.jpg" alt="SQJ476EP maximum"> | <img src="docs/example/temp_psmn3r7.jpg" alt="PSMN3R7-100BSEJ"> | <img src="docs/example/temp_sqj180ep.jpg" alt="SQJ180EP maximum"> |
+
+<img src="docs/example/charts.jpg" alt="Output voltage and temperature against load, and temperature over time">
+
+### 6. Check it against the bench
+
+| Reading | Measured | Simulated | |
+|---|---:|---:|---|
+| SQJ476EP, 0.7 A: output | 5.386 V | 5.370 V | 0.016 V low |
+| SQJ476EP, 7.3 A, 30 to 40 s: output | 4.900 V | 4.885 to 4.911 V | inside the range |
+| SQJ476EP, 7.3 A, 30 to 40 s: M1 | 110 °C | 140 to 155 °C | 30 °C high |
+| PSMN3R7-100BSEJ, 7.3 A: M1 | 46 °C | 45 °C | 1 °C low |
+
+The 30 °C gap is shown, not tuned away. The camera reads the case and the model reports the junction, which may explain part of it. The wire gauge and the board thickness are assumed values.
+
+---
+
+## Multilayer boards
+
+Inner planes, vias and ground return are solved too. This made-up 4-layer load switch is the bundled test case.
+
+| Assembly | Temperature at 10 A | Current on inner layer 2 |
+|:---:|:---:|:---:|
+| <img src="docs/demo/assembly.jpg" alt="Demo board assembly"> | <img src="docs/demo/temperature.jpg" alt="Demo board temperature"> | <img src="docs/demo/inner_layer.jpg" alt="Demo board inner layer current density"> |
+
+## How it works
+
+```mermaid
+flowchart LR
+  A[Gerber and drill files] --> B[Copper and nets]
+  C[Parts, wires, datasheets] --> D[board.json]
+  B --> D
+  D --> E[Current in 3D copper]
+  E --> F[Device loss]
+  F --> G[Heat in board, parts, wires]
+  G -- resistance rises with temperature --> E
+  G --> H[3D page, Word report, data]
+```
+
+Copper resistance and MOSFET on-resistance rise with temperature, so the two problems are solved together, step by step from load-on. That is how the model finds thermal runaway.
+
+## How far to trust it
+
+`selftest.py` checks the solver against textbook answers, including strip resistance, I²R heat, plate temperature and heat balance.
+
+- **Copper voltage drop:** within a few percent, if the copper thickness is right.
+- **Temperature rise:** usually within 10 to 25 % once settled. Wires, airflow and board material matter most.
+- **Not covered:** signal integrity, impedance, EMI, decoupling, switching transients and airflow patterns.
+
+More in [references/method.md](references/method.md). A simulation narrows down what to test. It does not replace the test.
+
+## Run it without Claude
+
+```bash
+PY=$(python scripts/setup_env.py | tail -1)
+"$PY" scripts/make_example.py demo                           # sample 4-layer board
+"$PY" scripts/simulate.py demo/board.json out                # one to two minutes
+"$PY" scripts/make_viewer.py out page.html --shots shots     # 3D page and pictures
+"$PY" scripts/make_report.py out report.docx --shots shots   # Word report
+```
+
+<details>
+<summary><b>What is in this repository</b></summary>
+
+| Path | Purpose |
+|---|---|
+| `SKILL.md` | The workflow Claude follows |
+| `references/board-json.md` | Every setting in `board.json` |
+| `references/method.md` | Physics, limits and accuracy |
+| `references/parts.md` | Finding a part for the same footprint |
+| `scripts/` | Gerber reader, solver, page and report builders |
+| `assets/` | 3D page template and three.js (MIT licence) |
+| `evals/` | Test case for the skill |
+| `docs/` | Pictures used on this page |
+
+</details>
+
+---
+
+> [!IMPORTANT]
+> The pictures in `docs/example` show a layout that is proprietary to its owner. Keep this repository private while they are in it.

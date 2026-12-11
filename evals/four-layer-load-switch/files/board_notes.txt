@@ -1,0 +1,7 @@
+Load switch board, 40 x 30 mm, 4 layers, 1.6 mm. Copper 1 oz outside, 0.5 oz inside. In1 is 0.2 mm below the top surface, In2 1.4 mm.
+12.0 V supply on J1+ (4, 22) and J1- (4, 8). Load on J2+ (36, 22) and J2- (36, 8). All four are 16 AWG-class wires, 1.5 mm conductor, 60 mm long, soldered in from the bottom side.
+Current path: J1+ -> R1 (5 mOhm 2512 shunt, 75 ppm/K, pads 1.6 x 3.2 mm, max 155 C) -> Q1 source -> Q1 drain -> vias -> In2 -> J2+. Return on In1.
+Q1: body 21.3..26.3 x 19.4..24.6 mm, 1.0 mm high. Source leads at x 20.6, y 20.1 / 21.37 / 22.64, gate at y 23.91, each 1.2 x 0.7 mm. Drain tab centre (24.6, 22), 4.2 x 4.6 mm.
+Q1 fitted: 4 mOhm max at the gate voltage used, RthJC 1.1 K/W, max 150 C. Normalised RDS(on): 0.7 at -50 C, 1.0 at 25 C, 1.45 at 100 C, 2.0 at 175 C.
+Alternative with the same footprint: 2 mOhm max, RthJC 0.8 K/W, same curve.
+Room 25 C, still air. Regulation limit 2 % measured at the board.

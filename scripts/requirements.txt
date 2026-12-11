@@ -1,0 +1,8 @@
+numpy
+scipy
+shapely>=2.1
+pyamg
+gerbonara>=1.5
+matplotlib
+python-docx
+pillow
