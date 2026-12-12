@@ -114,6 +114,38 @@ SQJ180EP fits the same footprint and stays inside the 2.4 % limit up to 8.3 A. A
 
 The 30 °C gap is shown, not tuned away. The camera reads the case and the model reports the junction, which may explain part of it. The wire gauge and the board thickness are assumed values.
 
+### 7. Run the same test on the next revision (X2)
+
+Revision X2 came back with two changes: M1 is now an SQJ138EP (1.8 mΩ maximum against 38 mΩ), and the input and output copper are pours on both layers, joined by 42 vias, 20 of them under the M1 drain pad. The same inputs were used: 5.4 V held fixed, 27 °C room, 1 oz copper.
+
+| Top copper, X2 | Bottom copper, X2 |
+|:---:|:---:|
+| <img src="docs/example_x2/layer_top.jpg" alt="X2 top copper with nets"> | <img src="docs/example_x2/layer_bottom.jpg" alt="X2 bottom copper with nets"> |
+
+<div align="center"><img src="docs/example_x2/temp_sqj138ep_max.jpg" width="70%" alt="X2 with SQJ138EP at 7.3 A, M1 33 °C"></div>
+
+| At 7.3 A | Output | Regulation (limit 2.4 %) | M1 temperature | Board copper drop |
+|---|---:|---:|---|---:|
+| X1, SQJ476EP, typical | 4.846 V | 10.25 % | 🔴 passes 175 °C in 62 s | ~25 mV |
+| X2 copper, SQJ476EP, typical | 4.921 V | 8.87 % | 🔴 144 °C | 6 mV |
+| **X2, SQJ138EP, maximum** | **5.313 V** | **1.61 %** | 🟢 **33 °C** | **5 mV** |
+
+**The new MOSFET is what fixes the board.** The pours cut the copper drop five times over, but with the old part M1 would still settle at 144 °C. With the SQJ138EP the board passes with margin: 2.03 % and 37 °C at 9.2 A, and 2.07 % and 60 °C at 9.2 A in a 50 °C room. Thinner copper, one wire on TP2, 20 AWG wires and smaller vias each moved the result by less than 0.02 points and 2 °C.
+
+| Temperature, top | Temperature, bottom | At 9.2 A: 37 °C |
+|:---:|:---:|:---:|
+| <img src="docs/example_x2/temp_top.jpg" alt="X2 temperature from the top"> | <img src="docs/example_x2/temp_bottom.jpg" alt="X2 temperature from the bottom"> | <img src="docs/example_x2/temp_sqj138ep_9a.jpg" alt="X2 at 9.2 A"> |
+
+| Current density, top | Current density, bottom | Voltage lost in copper |
+|:---:|:---:|:---:|
+| <img src="docs/example_x2/current_density.jpg" alt="X2 current density on the top copper"> | <img src="docs/example_x2/current_density_bottom.jpg" alt="X2 current density on the bottom copper"> | <img src="docs/example_x2/voltage_drop.jpg" alt="X2 voltage drop along the copper"> |
+
+<img src="docs/example_x2/charts.jpg" alt="X2 output voltage and M1 temperature against load">
+
+At 7.3 A the board now takes 16 mV, 11 mV of it in M1, and the source, wires and connectors 68 mV. That outside resistance was carried over from the X1 bench reading. The X2 package had no drill file, so holes were placed where a round pad sits on both layers and the via size was assumed. X2 has not been on the bench yet, so these results are simulated only.
+
+<img src="docs/example_x2/page.jpg" alt="The X2 3D page">
+
 ---
 
 ## Multilayer boards
@@ -179,4 +211,4 @@ PY=$(python scripts/setup_env.py | tail -1)
 ---
 
 > [!IMPORTANT]
-> The pictures in `docs/example` show a layout that is proprietary to its owner. Keep this repository private while they are in it.
+> The pictures in `docs/example` and `docs/example_x2` show a layout that is proprietary to its owner. Keep this repository private while they are in it.
