@@ -28,7 +28,7 @@ Contents: [General](#general) · [Copper and holes](#copper-and-holes) · [Wires
 "min_track": 0.2
 ```
 
-- Layers go from top to bottom. 1 oz is 0.035 mm, 0.5 oz is 0.0175 mm. `depth` is from the top of the board to the middle of an inner layer; without it, inner layers are spaced evenly. Outer layers gain plating in manufacture: use the finished thickness if it is known.
+- Layers go from top to bottom. 1 oz is 0.035 mm, 2 oz is 0.070 mm, 0.5 oz is 0.0175 mm. `depth` is from the top of the board to the middle of an inner layer; without it, inner layers are spaced evenly. Outer layers gain plating in manufacture: use the finished thickness if it is known.
 - Negative (inverted) plane layers are not supported. If a plane layer looks like a set of dots, it is negative: ask for positive Gerbers.
 - `outline` can also be `{"box": [x0, y0, x1, y1]}` or `{"polygon": [[x, y], ...]}`. A box smaller than the board crops it: useful for a large board with a small hot area, but leave 20 mm or more around it.
 - `min_track` drops drawn lines thinner than this from the copper layers, for films that have the board outline on them. It can also be set on one layer.

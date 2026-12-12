@@ -146,6 +146,17 @@ At 7.3 A the board now takes 16 mV, 11 mV of it in M1, and the source, wires and
 
 <img src="docs/example_x2/page.jpg" alt="The X2 3D page">
 
+#### X2 with 2 oz copper
+
+The same X2 run was repeated with 2 oz copper (0.070 mm) on both layers, from a package that now includes the drill file. The drill file confirmed all 51 holes the earlier run had inferred, in position and size. A 1 oz case in the same run reproduces the earlier X2 result exactly.
+
+| At 7.3 A, SQJ138EP maximum | Output | Regulation (limit 2.4 %) | M1 temperature | Board copper drop | Copper heat |
+|---|---:|---:|---|---:|---:|
+| X2, 1 oz | 5.313 V | 1.61 % | 🟢 33 °C | 5.0 mV | 0.037 W |
+| **X2, 2 oz** | **5.315 V** | **1.57 %** | 🟢 **32 °C** | **2.8 mV** | **0.020 W** |
+
+Doubling the copper halves the copper loss but moves regulation by only 0.04 points, because the drop is set by M1 (13 mV) and by the source, wires and connectors outside the board (68 mV). With the old SQJ476EP on the 2 oz copper the board would still fail: 8.1 % and 122 °C. 2 oz still passes at 9.2 A (1.98 %, 35 °C) and in a 50 °C room (2.01 %, 59 °C at 9.2 A).
+
 ---
 
 ## Multilayer boards

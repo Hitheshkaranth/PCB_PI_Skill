@@ -48,7 +48,8 @@ Identify the copper layers, the outline, the drill file and the silkscreen. Writ
 - the board size is right and the bottom layer lines up with the top one (pads sit around the holes);
 - a board outline drawn on a copper film is not read as copper. If it is, set `min_track` just above its line width;
 - the current direction makes sense for each part. Source to drain is normal for an N-channel ideal diode or a P-channel high-side switch, but an N-channel part used as a switch that way cannot turn off. Tell the user if it looks wrong;
-- the nets agree with the schematic. Two nets that should be separate but share a number mean a short in the reading.
+- the nets agree with the schematic. Two nets that should be separate but share a number mean a short in the reading;
+- if an earlier run inferred the holes because there was no drill file, and a drill file arrives later, check every hole against it (position and size) before reusing the earlier model, and say in `notes` that the drill file now confirms them.
 
 ## 3. Describe the parts and the load path
 
@@ -72,7 +73,8 @@ Choose `cases` that answer the question, usually:
 - typical device over all loads, and maximum device over all loads (the worst case decides pass or fail). If only a maximum is known, use it as the main case and say so;
 - each replacement part, at its maximum RDS(on);
 - the uncertain inputs at the rated load: wire gauge and number, board conductivity, copper 10 % thin (`"copper_scale": 0.9`). Run them at the highest load as well if the result there is close to a limit. Set `"fields": false` on these, as they need no pictures;
-- the hottest room the product must work in. If nobody has said, use 50 °C and call it an assumption.
+- the hottest room the product must work in. If nobody has said, use 50 °C and call it an assumption;
+- when a rerun changes one input (copper weight, a part, a revision), keep the earlier value as a case, so the page shows what the change bought: going from 1 oz to 2 oz, a `"copper_scale": 0.5` case is the 1 oz board. It should reproduce the earlier run's numbers; if it does not, something else changed.
 
 ```
 "$PY" scripts/simulate.py board.json out --coarse 1.5     # quick look
@@ -110,6 +112,8 @@ Read [references/parts.md](references/parts.md). In short: the footprint must ma
 - `--base` copies the user's document and adds to the copy. Then run `scripts/word_update.ps1` (Windows with Word) to update the contents lists and make a PDF. Look at every new page: the Read tool opens the PDF.
 - Look at every picture in `shots`, and take it again if the tool says it may be torn. To see other views, use `shot(page, file, 'case=1&load=10&by=J&view=top&layer=2')` from `make_viewer.py`: `by` is T, V, J or A (assembly), `view` is iso, top, bot or s0, s1 and so on.
 - Then open the page for the user, or give its full path if they are away.
+- A page built by an older version of the skill can be rebuilt with the current viewer from its `out` folder: `make_viewer.py <old out> page.html`. No new simulation is needed.
+- For a video or an animated demo, load the page with `#shot=1&case=..&load=..&by=T&view=iso`, wait for `window.__ready`, then per frame set `window.__v.V.th` (azimuth), `.ph` (elevation) and `.r` (distance), call `__v.draw()`, wait two animation frames and take a screenshot. `__v.S.t` and `__v.paint()` step through the time frames.
 - Board files are often confidential. Keep the page local unless the user asks to publish it. If they do, say what it would reveal, and check who can see it before each update.
 
 ## What to say at the end
